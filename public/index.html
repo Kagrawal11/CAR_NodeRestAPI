@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Car Management UI</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        padding: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #222;
+    }
+
+    .container {
+        width: 600px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+    }
+
+    input {
+        width: 97%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #aaa;
+        border-radius: 5px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        border: none;
+        background: #0078ff;
+        color: white;
+        cursor: pointer;
+        border-radius: 5px;
+        margin-right: 10px;
+    }
+
+    button:hover {
+        background: #005fcc;
+    }
+
+    .actions {
+        margin-top: 15px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    pre {
+        background: #111;
+        color: #00ff9d;
+        padding: 15px;
+        border-radius: 10px;
+        min-height: 120px;
+        overflow-x: auto;
+    }
+
+    hr{
+        margin: 20px 0;
+    }
+</style>
+
+</head>
+<body>
+
+<h2>🚗 Car REST API Dashboard</h2>
+
+<div class="container">
+    
+    <label>Car ID:</label>
+    <input type="number" id="carId">
+
+    <label>Brand:</label>
+    <input type="text" id="brand">
+
+    <label>Price:</label>
+    <input type="number" id="price">
+
+    <div class="actions">
+        <button onclick="createCar()">Add Car (POST)</button>
+        <button onclick="updateCar()">Update Car (PUT)</button>
+        <button onclick="deleteCar()">Delete Car (DELETE)</button>
+    </div>
+    
+    <hr>
+
+    <button onclick="getAllCars()" style="background:#28a745;">Get All Cars (GET)</button>
+
+    <label style="margin-top:20px">Get by Car ID</label>
+    <input type="number" id="searchId">
+    <button onclick="getCarById()" style="background:#ff9800;">Search Car (GET)</button>
+
+    <hr>
+
+    <h3>Response Output:</h3>
+    <pre id="output">Waiting for API call...</pre>
+</div>
+
+<script>
+    const baseUrl = "http://127.0.0.1:3000/api/car";
+
+    function show(response) {
+        document.getElementById("output").textContent = 
+            JSON.stringify(response, null, 2);
+    }
+
+    async function createCar() {
+        const body = {
+            carId: Number(document.getElementById("carId").value),
+            brand: document.getElementById("brand").value,
+            price: Number(document.getElementById("price").value)
+        };
+
+        const res = await fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+
+        show(await res.json());
+    }
+
+    async function updateCar() {
+        const id = document.getElementById("carId").value;
+
+        const body = {
+            brand: document.getElementById("brand").value,
+            price: Number(document.getElementById("price").value)
+        };
+
+        const res = await fetch(`${baseUrl}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+
+        show(await res.json());
+    }
+
+    async function deleteCar() {
+        const id = document.getElementById("carId").value;
+
+        const res = await fetch(`${baseUrl}/${id}`, { method: "DELETE" });
+
+        show(await res.json());
+    }
+
+    async function getAllCars() {
+        const res = await fetch(baseUrl);
+        show(await res.json());
+    }
+
+    async function getCarById() {
+        const id = document.getElementById("searchId").value;
+        const res = await fetch(`${baseUrl}/${id}`);
+        show(await res.json());
+    }
+</script>
+
+</body>
+</html>
